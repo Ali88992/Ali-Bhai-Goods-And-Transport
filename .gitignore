@@ -25,3 +25,6 @@ dist-ssr
 
 # License private key — never commit or share
 license-keys/
+
+# Built APKs
+release/
