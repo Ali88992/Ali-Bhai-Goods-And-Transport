@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Truck Hisab</string>
+    <string name="title_activity_main">Truck Hisab</string>
+    <string name="package_name">com.truckhisab.app</string>
+    <string name="custom_url_scheme">com.truckhisab.app</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "name": "Truck Hisab",
+  "short_name": "Truck Hisab",
+  "description": "Ali Bhai Goods & Transport truck bookkeeping",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f7f4",
+  "theme_color": "#166534",
+  "icons": [
+    {
+      "src": "/truck-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

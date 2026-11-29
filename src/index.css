@@ -1,0 +1,17 @@
+:root {
+  font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
+  color: #172033;
+  background: #f3f7f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --green: #166534;
+  --green-2: #22a55a;
+  --green-pale: #edf8f1;
+  --border: #dde6df;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.urdu { direction: rtl; font-family: Tahoma, "Noto Nastaliq Urdu", "Segoe UI", sans-serif; }
