@@ -20,3 +20,8 @@ The source dump is documented as-is and may omit or contain outdated geographic 
 `public/pakistan-transport-locations.json` contains manually maintained transport towns, mandis, tehsil towns, ports, industrial areas and border/highway locations requested for Truck Hisab.
 
 The GeoNames and manual data are merged and deduplicated for search. The files can be regenerated or updated offline at runtime.
+
+## Compact app format
+
+The app loads `public/pakistan-locations.min.json` (lookup tables + rows, no coordinates, ~4 MB instead of ~20 MB).
+To regenerate: run `python scripts/generatePakistanLocations.py` (writes the verbose `public/pakistan-locations.json`), then `node scripts/compactLocations.mjs` and delete the verbose file so it is not bundled.

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License Generator</title>
+<link rel="icon" href="__LOGO__">
+<style>
+:root {
+  --bg: #f3f6fb; --surface: #fff; --surface-2: #f6f8fc; --border: #dfe5ee; --border-strong: #c5cfdd;
+  --heading: #0b1324; --text: #1e293b; --muted: #5b6678; --accent: #0f766e; --brand: #0d9488; --ring: rgba(13,148,136,.2);
+  --soft: rgba(13,148,136,.08); --gold: #b45309; --gold-soft: rgba(245,158,11,.12); --neg: #be123c; --neg-soft: rgba(225,29,72,.08);
+  --pos: #047857; --pos-soft: rgba(5,150,105,.1); --shadow: 0 2px 6px rgba(15,23,42,.05), 0 24px 48px -20px rgba(15,23,42,.25);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070b16; --surface: #0f1729; --surface-2: rgba(255,255,255,.04); --border: rgba(148,163,184,.14); --border-strong: rgba(148,163,184,.26);
+    --heading: #f8fafc; --text: #e2e8f0; --muted: #8b98ad; --accent: #2dd4bf; --brand: #14b8a6; --ring: rgba(45,212,191,.28);
+    --soft: rgba(20,184,166,.12); --gold: #f5c451; --gold-soft: rgba(245,196,81,.12); --neg: #fb7185; --neg-soft: rgba(251,113,133,.12);
+    --pos: #34d399; --pos-soft: rgba(52,211,153,.12); --shadow: 0 24px 60px -20px rgba(0,0,0,.8); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif; color: var(--text);
+  background: radial-gradient(ellipse at 50% 0%, var(--soft), transparent 60%), var(--bg); padding: 24px 16px 40px; }
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; align-items: center; gap: 14px; }
+header img { width: 54px; height: 54px; border-radius: 16px; box-shadow: 0 12px 24px -12px rgba(13,63,74,.6); }
+header h1 { margin: 0; font-size: 22px; color: var(--heading); letter-spacing: -.3px; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.badge { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--neg); background: var(--neg-soft); padding: 6px 10px; border-radius: 99px; white-space: nowrap; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 22px; min-width: 0; }
+.card h2 { margin: 0 0 14px; font-size: 16px; color: var(--heading); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 650; color: var(--muted); min-width: 0; }
+input, textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; min-height: 46px; padding: 10px 13px; outline: none; }
+input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--ring); }
+#device { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .2s; text-decoration: none; }
+.btn:active { transform: scale(.98); }
+.btn.primary { color: #fff; background: linear-gradient(135deg, #0d9488, #0f766e 55%, #115e59); box-shadow: 0 10px 22px -12px rgba(13,148,136,.9); }
+.btn.secondary { color: var(--text); background: var(--surface); border-color: var(--border-strong); }
+.btn.small { min-height: 34px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.error { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--neg); background: var(--neg-soft); }
+.result { margin-top: 16px; padding: 16px; border-radius: 16px; border: 1px dashed var(--brand); background: linear-gradient(135deg, var(--soft), var(--gold-soft)); animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.result .ok { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; color: var(--pos); background: var(--pos-soft); padding: 4px 10px; border-radius: 99px; }
+.key { margin: 10px 0 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; color: var(--heading); word-break: break-all; user-select: all; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.history-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.history-head h2 { margin: 0; }
+.history-head input { max-width: 260px; min-height: 40px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; padding: 8px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+td.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: nowrap; }
+.empty { text-align: center; color: var(--muted); padding: 22px; font-size: 14px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--heading); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 650; animation: pop .3s both; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .badge { display: none; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin-bottom: 10px; }
+  td { border: 0; padding: 4px 0; }
+  .actions .btn { flex: 1 1 140px; white-space: nowrap; font-size: 14px; padding: 0 12px; }
+  .result .ok { display: flex; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="__LOGO__" alt="">
+    <div><h1>License Generator</h1><p>Truck Hisab · ALI BHAI GOODS &amp; TRANSPORT</p></div>
+    <span class="badge">Secret file — share na karein</span>
+  </header>
+
+  <form class="card" id="form" autocomplete="off">
+    <h2>Naya license banayein</h2>
+    <div class="grid">
+      <label>Device ID (customer ki app se)<input id="device" placeholder="XXXX-XXXX-XXXX" maxlength="14" required></label>
+      <label>Customer ka naam / phone (record ke liye)<input id="customer" placeholder="Optional"></label>
+    </div>
+    <div class="actions"><button class="btn primary" id="gen">🔑 Generate License</button></div>
+    <p class="error" id="error" hidden></p>
+    <div class="result" id="result" hidden>
+      <span class="ok">✓ Verified — sirf is device par chalegi: <b id="rdev"></b></span>
+      <div class="key" id="key"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="copy">📋 Copy Key</button>
+        <button type="button" class="btn secondary" id="copymsg">💬 Copy Message</button>
+        <a class="btn primary" id="wa" target="_blank" rel="noreferrer">WhatsApp par bhejein</a>
+      </div>
+    </div>
+  </form>
+
+  <section class="card">
+    <div class="history-head">
+      <h2>Diye gaye licenses</h2>
+      <input id="search" placeholder="Search naam ya Device ID">
+      <button class="btn secondary small" id="csv" type="button">⬇ CSV</button>
+    </div>
+    <div id="history"></div>
+  </section>
+</div>
+
+<script>
+const PRIVATE_KEY_PKCS8 = '__PRIVATE_KEY_PKCS8__'
+const PUBLIC_KEY_JWK = __PUBLIC_KEY_JWK__
+const PREFIX = 'ABGT-LICENSE-v1:'
+const HISTORY_KEY = 'abgt.license.history'
+const $ = (id) => document.getElementById(id)
+const enc = new TextEncoder()
+
+const norm = (v) => v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 12).match(/.{1,4}/g)?.join('-') ?? ''
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') } catch { return [] } }
+const saveHistory = (list) => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)) } catch {} }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+let keys
+async function getKeys() {
+  if (!crypto.subtle) throw new Error('Is browser mein crypto available nahi. Chrome ya Edge mein kholein.')
+  keys ??= Promise.all([
+    crypto.subtle.importKey('pkcs8', fromB64(PRIVATE_KEY_PKCS8), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
+    crypto.subtle.importKey('jwk', PUBLIC_KEY_JWK, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']),
+  ])
+  return keys
+}
+
+async function makeLicense(deviceId) {
+  const [priv, pub] = await getKeys()
+  const data = enc.encode(PREFIX + deviceId)
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, priv, data))
+  if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, sig, data))) throw new Error('Self-check fail — key file kharab hai.')
+  return b64url(sig)
+}
+
+function toast(text) {
+  document.querySelector('.toast')?.remove()
+  const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: text })
+  document.body.append(t); setTimeout(() => t.remove(), 1800)
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text) } catch {
+    const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove()
+  }
+  toast('Copy ho gaya')
+}
+const message = (d, k) => `Truck Hisab license\nDevice ID: ${d}\nLicense Key:\n${k}\n\nApp kholein aur License Key wale box mein paste karke Activate dabayein.`
+
+$('device').addEventListener('input', (e) => { e.target.value = norm(e.target.value) })
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  $('error').hidden = true; $('result').hidden = true
+  const deviceId = norm($('device').value)
+  if (deviceId.length !== 14) { $('error').textContent = 'Device ID 12 huroof ki honi chahiye, jaise ABCD-EFGH-JKMN.'; $('error').hidden = false; return }
+  try {
+    const key = await makeLicense(deviceId)
+    $('rdev').textContent = deviceId; $('key').textContent = key
+    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(message(deviceId, key))
+    $('copy').onclick = () => copy(key)
+    $('copymsg').onclick = () => copy(message(deviceId, key))
+    $('result').hidden = false
+    const list = loadHistory().filter((item) => item.deviceId !== deviceId)
+    list.unshift({ deviceId, customer: $('customer').value.trim(), key, date: new Date().toISOString() })
+    saveHistory(list); renderHistory()
+  } catch (err) { $('error').textContent = err.message; $('error').hidden = false }
+})
+
+function renderHistory() {
+  const q = $('search').value.trim().toLowerCase()
+  const list = loadHistory().filter((i) => !q || `${i.deviceId} ${i.customer}`.toLowerCase().includes(q))
+  if (!list.length) { $('history').innerHTML = `<div class="empty">${q ? 'Kuch nahi mila' : 'Abhi tak koi license nahi diya'}</div>`; return }
+  $('history').innerHTML = `<table><thead><tr><th>Tareekh</th><th>Customer</th><th>Device ID</th><th></th></tr></thead><tbody>${list.map((i) => `
+    <tr><td>${new Date(i.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</td><td>${esc(i.customer || '—')}</td>
+    <td class="mono">${esc(i.deviceId)}</td><td><button class="btn secondary small" data-key="${esc(i.key)}">📋 Key copy</button></td></tr>`).join('')}</tbody></table>`
+}
+$('history').addEventListener('click', (e) => { const k = e.target.closest('[data-key]')?.dataset.key; if (k) copy(k) })
+$('search').addEventListener('input', renderHistory)
+$('csv').addEventListener('click', () => {
+  const rows = [['Date', 'Customer', 'Device ID', 'License Key'], ...loadHistory().map((i) => [i.date.slice(0, 10), i.customer, i.deviceId, i.key])]
+  const csv = '﻿' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n')
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'licenses.csv' })
+  document.body.append(a); a.click(); a.remove()
+})
+renderHistory()
+getKeys().catch((err) => { $('error').textContent = err.message; $('error').hidden = false })
+</script>
+</body>
+</html>

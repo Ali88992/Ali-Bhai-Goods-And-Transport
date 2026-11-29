@@ -57,3 +57,22 @@ describe('truck calculations', () => {
     expect(blankToZero('500')).toBe(500)
   })
 })
+
+describe('date helpers', () => {
+  it('uses the local calendar date, not UTC', async () => {
+    const { localDate, localMonth } = await import('./calculations')
+    const lateNight = new Date(2026, 0, 31, 23, 59)
+    const earlyMorning = new Date(2026, 1, 1, 2, 0)
+    expect(localDate(lateNight)).toBe('2026-01-31')
+    expect(localDate(earlyMorning)).toBe('2026-02-01')
+    expect(localMonth(earlyMorning)).toBe('2026-02')
+  })
+
+  it('parses money input safely', async () => {
+    const { parseAmount } = await import('./calculations')
+    expect(parseAmount('')).toBe(0)
+    expect(parseAmount('  1200 ')).toBe(1200)
+    expect(parseAmount('-50')).toBe(0)
+    expect(parseAmount('abc')).toBe(0)
+  })
+})

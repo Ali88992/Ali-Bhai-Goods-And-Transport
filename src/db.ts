@@ -23,9 +23,14 @@ export const putTruck = async (truck: Truck) => {
 
 export const deleteTruck = async (truckId: string) => {
   const db = await dbPromise
-  await db.delete('trucks', truckId)
-  const trips = await db.getAll('trips')
-  await Promise.all(trips.filter((trip) => trip.truckId === truckId).map((trip) => db.delete('trips', trip.id)))
+  const tx = db.transaction(['trucks', 'trips'], 'readwrite')
+  const tripStore = tx.objectStore('trips')
+  const trips = await tripStore.getAll()
+  await Promise.all([
+    tx.objectStore('trucks').delete(truckId),
+    ...trips.filter((trip) => trip.truckId === truckId).map((trip) => tripStore.delete(trip.id)),
+  ])
+  await tx.done
 }
 
 export const getTrips = async () => {
@@ -48,22 +53,60 @@ export const exportDatabase = async () => ({
   trips: await getTrips(),
 })
 
+const toAmount = (value: unknown): number => {
+  const number = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(number) ? number : 0
+}
+
+const toText = (value: unknown): string => (value === undefined || value === null ? '' : String(value))
+
+export const normalizeTruck = (raw: Record<string, unknown>): Truck => ({
+  id: toText(raw.id),
+  name: toText(raw.name).trim(),
+  number: toText(raw.number).trim(),
+  monthlySalary: toAmount(raw.monthlySalary),
+  createdAt: toText(raw.createdAt) || new Date().toISOString(),
+})
+
+export const normalizeTrip = (raw: Record<string, unknown>): Trip => ({
+  id: toText(raw.id),
+  truckId: toText(raw.truckId),
+  date: toText(raw.date).slice(0, 10),
+  from: toText(raw.from),
+  to: toText(raw.to),
+  fare: toAmount(raw.fare),
+  diesel: toAmount(raw.diesel),
+  toll: toAmount(raw.toll),
+  food: toAmount(raw.food),
+  challan: toAmount(raw.challan),
+  commission: toAmount(raw.commission),
+  repair: toAmount(raw.repair),
+  other: toAmount(raw.other),
+  loss: toAmount(raw.loss),
+  notes: toText(raw.notes),
+  createdAt: toText(raw.createdAt) || new Date().toISOString(),
+})
+
 export const importDatabase = async (data: unknown) => {
   if (!data || typeof data !== 'object') throw new Error('Invalid backup file')
   const backup = data as { app?: unknown; trucks?: unknown; trips?: unknown }
   if (backup.app !== 'Truck Hisab' || !Array.isArray(backup.trucks) || !Array.isArray(backup.trips)) {
     throw new Error('This is not a valid Truck Hisab backup')
   }
-  const trucks = backup.trucks as Truck[]
-  const trips = backup.trips as Trip[]
-  for (const truck of trucks) {
-    if (!truck.id || !truck.name || typeof truck.monthlySalary !== 'number') {
-      throw new Error('Backup contains an invalid truck')
-    }
-  }
-  for (const trip of trips) {
-    if (!trip.id || !trip.truckId || !trip.date) throw new Error('Backup contains an invalid trip')
-  }
+  const trucks = (backup.trucks as Record<string, unknown>[]).map((item) => {
+    if (!item || typeof item !== 'object') throw new Error('Backup contains an invalid truck')
+    const truck = normalizeTruck(item)
+    if (!truck.id || !truck.name) throw new Error('Backup contains an invalid truck')
+    return truck
+  })
+  const truckIds = new Set(trucks.map((truck) => truck.id))
+  const trips = (backup.trips as Record<string, unknown>[]).map((item) => {
+    if (!item || typeof item !== 'object') throw new Error('Backup contains an invalid trip')
+    const trip = normalizeTrip(item)
+    if (!trip.id || !trip.truckId || !/^\d{4}-\d{2}-\d{2}$/.test(trip.date)) throw new Error('Backup contains an invalid trip')
+    return trip
+  }).filter((trip) => truckIds.has(trip.truckId))
+
   const db = await dbPromise
   const tx = db.transaction(['trucks', 'trips'], 'readwrite')
   await Promise.all([

@@ -60,3 +60,27 @@ export const calculateMonthly = (
 
 export const formatPkr = (amount: number): string =>
   `Rs ${new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 }).format(amount)}`
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** Local (device timezone) date as YYYY-MM-DD — avoids the UTC shift of toISOString(). */
+export const localDate = (date = new Date()): string =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+/** Local (device timezone) month as YYYY-MM. */
+export const localMonth = (date = new Date()): string => localDate(date).slice(0, 7)
+
+/** Parses a money input string; blank/invalid/negative values become 0. */
+export const parseAmount = (value: string): number => Math.max(0, blankToZero(value.trim()))
+
+export const formatMonthLabel = (month: string): string => {
+  if (!/^\d{4}-\d{2}$/.test(month)) return month
+  const [year, monthIndex] = month.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-PK', { month: 'long', year: 'numeric' }).format(new Date(year, monthIndex - 1, 1))
+}
+
+export const formatDate = (date: string): string => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date
+  const [year, month, day] = date.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-PK', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(year, month - 1, day))
+}

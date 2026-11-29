@@ -223,16 +223,34 @@ export const popularPakistanCities = [
   'Multan', 'Peshawar', 'Quetta', 'Sialkot', 'Gujranwala',
 ]
 
-let geographicLocations: PakistanCity[] = []
-let locationsLoaded = false
+interface CompactLocations { p: string[]; d: string[]; t: string[]; r: [string, number, number, number, string?][] }
+
+type IndexedCity = PakistanCity & { _name: string; _fields: string }
+
+const indexCity = (city: PakistanCity): IndexedCity => ({
+  ...city,
+  _name: city.name.trim().toLocaleLowerCase(),
+  _fields: [city.name, city.urdu ?? '', city.province, city.district ?? '', city.type ?? '', ...(city.aliases ?? [])].join(' ').toLocaleLowerCase(),
+})
+
+/** Expands the compact lookup-table file (see scripts/compactLocations.mjs). Also accepts the old verbose array. */
+export function expandLocations(data: CompactLocations | PakistanCity[]): PakistanCity[] {
+  if (Array.isArray(data)) return data
+  return data.r.map(([name, p, d, t, aliases]) => ({
+    name, province: data.p[p], district: data.d[d] || undefined, type: data.t[t] || undefined,
+    aliases: aliases ? aliases.split('|') : undefined,
+  }))
+}
+
+let baseIndex: IndexedCity[] = pakistanCities.map(indexCity)
 let locationLoadPromise: Promise<void> | null = null
 
 export function loadPakistanLocations(): Promise<void> {
   if (locationLoadPromise) return locationLoadPromise
   locationLoadPromise = Promise.all([
-    fetch('/pakistan-locations.json').then((response) => {
+    fetch('/pakistan-locations.min.json').then((response) => {
       if (!response.ok) throw new Error('Pakistan GeoNames locations could not be loaded')
-      return response.json() as Promise<PakistanCity[]>
+      return response.json() as Promise<CompactLocations>
     }),
     fetch('/pakistan-transport-locations.json').then((response) => {
       if (!response.ok) throw new Error('Pakistan transport locations could not be loaded')
@@ -240,43 +258,35 @@ export function loadPakistanLocations(): Promise<void> {
     }),
   ]).then(([geographic, transport]) => {
     const seen = new Set<string>()
-    geographicLocations = [...transport, ...geographic, ...pakistanCities].filter((city) => {
+    // curated list first so Urdu names / aliases win over raw GeoNames rows
+    baseIndex = [...pakistanCities, ...transport, ...expandLocations(geographic)].filter((city) => {
       const key = city.name.trim().toLocaleLowerCase()
       if (!key || seen.has(key)) return false
       seen.add(key)
       return true
-    })
-    locationsLoaded = true
+    }).map(indexCity)
   }).catch((error) => {
-    geographicLocations = [...pakistanCities]
-    locationsLoaded = true
     console.warn(error)
   })
   return locationLoadPromise
 }
 
 export function searchPakistanCities(query: string, limit = 12): PakistanCity[] {
-  const term = query.trim().toLocaleLowerCase()
+  const raw = query.trim()
+  const term = raw.toLocaleLowerCase()
   if (!term) {
     return pakistanCities.filter((city) => popularPakistanCities.includes(city.name)).slice(0, limit)
   }
-  const source = locationsLoaded ? geographicLocations : pakistanCities
   const exact: PakistanCity[] = []
   const starts: PakistanCity[] = []
   const includes: PakistanCity[] = []
 
-  for (const city of source) {
-    const fields = [city.name, city.urdu ?? '', city.province, city.district ?? '', city.type ?? '', ...(city.aliases ?? [])]
-      .join(' ')
-      .toLocaleLowerCase()
-    const name = city.name.toLocaleLowerCase()
-    if (name === term) exact.push(city)
-    else if (name.startsWith(term) || city.urdu?.startsWith(query.trim())) starts.push(city)
-    else if (fields.includes(term)) includes.push(city)
+  for (const city of baseIndex) {
+    if (city._name === term) exact.push(city)
+    else if (starts.length < limit && (city._name.startsWith(term) || city.urdu?.startsWith(raw))) starts.push(city)
+    else if (includes.length < limit && city._fields.includes(term)) includes.push(city)
   }
 
-  const unique = [...exact, ...starts, ...includes].filter(
-    (city, index, all) => all.findIndex((item) => item.name.toLocaleLowerCase() === city.name.toLocaleLowerCase()) === index,
-  )
-  return unique.slice(0, limit)
+  // baseIndex is already unique by name, so no O(n²) de-duplication needed
+  return [...exact, ...starts, ...includes].slice(0, limit).map(({ name, province, urdu, aliases, district, type }) => ({ name, province, urdu, aliases, district, type }))
 }

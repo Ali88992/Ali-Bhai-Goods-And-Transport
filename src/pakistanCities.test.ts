@@ -18,13 +18,19 @@ describe('Pakistan city search', () => {
     }
   })
 
+  it('search results are unique and capped', () => {
+    const results = searchPakistanCities('a', 12)
+    expect(results.length).toBeLessThanOrEqual(12)
+    expect(new Set(results.map((city) => city.name)).size).toBe(results.length)
+  })
+
   it('does not return duplicate city names', () => {
     const names = pakistanCities.map((city) => city.name.toLocaleLowerCase())
     expect(new Set(names).size).toBe(names.length)
   })
 
   it('loads the offline gazetteer and finds transport towns', async () => {
-    const geonames = readFileSync('public/pakistan-locations.json', 'utf8')
+    const geonames = readFileSync('public/pakistan-locations.min.json', 'utf8')
     const supplement = readFileSync('public/pakistan-transport-locations.json', 'utf8')
     globalThis.fetch = (async (input: string | URL | Request) => {
       const url = String(input)

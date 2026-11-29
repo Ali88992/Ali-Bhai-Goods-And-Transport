@@ -25,16 +25,13 @@ export default function CityAutocomplete({ label, value, onChange, required }: C
         .map((name) => pakistanCities.find((city) => city.name === name))
         .filter((city): city is PakistanCity => Boolean(city))
     }
+    void locationVersion // re-run search once the full location list has loaded
     return searchPakistanCities(value, 12)
   }, [value, locationVersion])
 
   const showCustom = Boolean(value.trim()) && !suggestions.some(
     (city) => city.name.toLocaleLowerCase() === value.trim().toLocaleLowerCase(),
   )
-
-  useEffect(() => {
-    setHighlighted(0)
-  }, [value])
 
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -44,8 +41,13 @@ export default function CityAutocomplete({ label, value, onChange, required }: C
     return () => document.removeEventListener('mousedown', close)
   }, [])
 
+  const update = (next: string) => {
+    onChange(next)
+    setHighlighted(0)
+  }
+
   const choose = (city: string) => {
-    onChange(city)
+    update(city)
     setOpen(false)
   }
 
@@ -64,7 +66,8 @@ export default function CityAutocomplete({ label, value, onChange, required }: C
           aria-autocomplete="list"
           autoComplete="off"
           onFocus={() => setOpen(true)}
-          onChange={(event) => { onChange(event.target.value); setOpen(true) }}
+          onChange={(event) => { update(event.target.value); setOpen(true) }}
+          onBlur={() => setOpen(false)}
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown') {
               event.preventDefault()
@@ -82,7 +85,7 @@ export default function CityAutocomplete({ label, value, onChange, required }: C
             }
           }}
         />
-        {value && <button type="button" className="city-clear" onClick={() => { onChange(''); setOpen(true) }} aria-label="Clear location"><X size={16} /></button>}
+        {value && <button type="button" className="city-clear" onMouseDown={(event) => event.preventDefault()} onClick={() => { update(''); setOpen(true) }} aria-label="Clear location"><X size={16} /></button>}
       </div>
       {open && (
         <div className="city-dropdown" role="listbox">

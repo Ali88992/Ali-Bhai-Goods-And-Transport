@@ -1,17 +1,125 @@
+/* ---------- Theme tokens: light is default, dark via [data-theme="dark"] ---------- */
 :root {
-  font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
-  color: #172033;
-  background: #f3f7f4;
+  font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, Tahoma, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --green: #166534;
-  --green-2: #22a55a;
-  --green-pale: #edf8f1;
-  --border: #dde6df;
+  color-scheme: light;
+
+  --brand: #0d9488;
+  --brand-strong: #0f766e;
+  --brand-soft: rgba(13, 148, 136, .10);
+  --brand-ring: rgba(13, 148, 136, .20);
+  --accent-text: #0f766e;          /* teal used for text/icons */
+  --gold-fill: #f5c451;            /* gold used as fill (same in both themes) */
+  --gold-fill-2: #e8a317;
+  --gold-text: #b45309;            /* gold used as text — darker for contrast on light */
+  --gold-soft: rgba(245, 158, 11, .12);
+  --violet: #8b5cf6;
+
+  --bg: #f3f6fb;
+  --bg-glow-1: rgba(20, 184, 166, .12);
+  --bg-glow-2: rgba(245, 196, 81, .14);
+  --grid-line: rgba(15, 23, 42, .035);
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --surface-3: #eef2f8;
+  --pop: #ffffff;
+  --glass: rgba(255, 255, 255, .82);
+  --side-bg: #ffffff;
+  --side-glow: rgba(20, 184, 166, .08);
+  --input-bg: #ffffff;
+  --scrim: rgba(15, 23, 42, .35);
+  --border: #dfe5ee;
+  --border-strong: #c5cfdd;
+
+  --heading: #0b1324;
+  --text: #1e293b;
+  --text-2: #3f4b5e;
+  --muted: #5b6678;
+
+  --pos: #047857;
+  --pos-soft: rgba(5, 150, 105, .10);
+  --pos-line: rgba(5, 150, 105, .25);
+  --neg: #be123c;
+  --neg-soft: rgba(225, 29, 72, .08);
+  --neg-line: rgba(225, 29, 72, .25);
+  --info-text: #1d4ed8;
+  --info-soft: rgba(37, 99, 235, .08);
+  --info-line: rgba(37, 99, 235, .2);
+
+  /* Chart series — validated pair for light surface */
+  --series-pos: #257de0;
+  --series-neg: #f47230;
+
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -14px rgba(15, 23, 42, .14);
+  --shadow-lg: 0 2px 6px rgba(15, 23, 42, .05), 0 24px 48px -20px rgba(15, 23, 42, .25);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  color: var(--text);
+  background: var(--bg);
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #14b8a6;
+  --brand-strong: #0d9488;
+  --brand-soft: rgba(20, 184, 166, .14);
+  --brand-ring: rgba(45, 212, 191, .28);
+  --accent-text: #2dd4bf;
+  --gold-text: #f5c451;
+  --gold-soft: rgba(245, 196, 81, .12);
+  --violet: #a78bfa;
+
+  --bg: #070b16;
+  --bg-glow-1: rgba(20, 184, 166, .22);
+  --bg-glow-2: rgba(139, 92, 246, .16);
+  --grid-line: rgba(148, 163, 184, .04);
+  --surface: #0f1729;
+  --surface-2: rgba(255, 255, 255, .04);
+  --surface-3: rgba(255, 255, 255, .07);
+  --pop: #131d33;
+  --glass: rgba(8, 13, 26, .80);
+  --side-bg: #0a1020;
+  --side-glow: rgba(20, 184, 166, .14);
+  --input-bg: rgba(255, 255, 255, .04);
+  --scrim: rgba(2, 5, 12, .6);
+  --border: rgba(148, 163, 184, .14);
+  --border-strong: rgba(148, 163, 184, .26);
+
+  --heading: #f8fafc;
+  --text: #e2e8f0;
+  --text-2: #b3c0d3;
+  --muted: #7d8ba1;
+
+  --pos: #34d399;
+  --pos-soft: rgba(52, 211, 153, .12);
+  --pos-line: rgba(52, 211, 153, .28);
+  --neg: #fb7185;
+  --neg-soft: rgba(251, 113, 133, .12);
+  --neg-line: rgba(251, 113, 133, .28);
+  --info-text: #93c5fd;
+  --info-soft: rgba(59, 130, 246, .14);
+  --info-line: rgba(96, 165, 250, .25);
+
+  --series-pos: #338ced;
+  --series-neg: #e76624;
+
+  --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 10px 30px -14px rgba(0, 0, 0, .7);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -20px rgba(0, 0, 0, .8);
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
+html, body { background: var(--bg); transition: background-color .35s ease; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; }
 button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-.urdu { direction: rtl; font-family: Tahoma, "Noto Nastaliq Urdu", "Segoe UI", sans-serif; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+img, svg { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+::selection { background: var(--brand-ring); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+.urdu { direction: rtl; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", Tahoma, "Segoe UI", sans-serif; }
